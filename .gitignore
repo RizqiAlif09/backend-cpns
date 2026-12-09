@@ -1,0 +1,9 @@
+.env
+.tools/
+.venv/
+__pycache__/
+*.py[cod]
+output/*.sqlite
+output/*.npy
+output/model-cache/
+
