@@ -9,3 +9,7 @@ output/*.sqlite
 output/*.npy
 output/model-cache/
 
+# Keep repository documentation focused on README files.
+*.md
+!README.md
+
