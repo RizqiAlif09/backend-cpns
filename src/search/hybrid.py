@@ -86,7 +86,8 @@ def search(query: str, instansi: str | None = None, top_k: int = 6, *, strict_in
     lexical = _lexical(query, rows)[:20]
     # When a local embedding model and PostgreSQL are configured, fuse vector and lexical ranks.
     db_url = os.getenv("DATABASE_URL")
-    if db_url and os.getenv("RAG_DISABLE_LOCAL_VECTORS", "0") != "1":
+    # Serverless deployment starts in lightweight lexical mode unless explicitly enabled.
+    if db_url and os.getenv("RAG_ENABLE_VECTORS", "0") == "1" and os.getenv("RAG_DISABLE_LOCAL_VECTORS", "0") != "1":
         try:
             lexical = _postgres_vector_rank(query, rows, lexical, instansi, top_k, strict_instansi=strict_instansi)
         except Exception:
@@ -95,7 +96,7 @@ def search(query: str, instansi: str | None = None, top_k: int = 6, *, strict_in
                     lexical = _local_vector_rank(query, rows, lexical, instansi, top_k)
                 except Exception:
                     pass
-    elif EMBEDDINGS.exists() and os.getenv("RAG_DISABLE_LOCAL_VECTORS", "0") != "1":
+    elif EMBEDDINGS.exists() and os.getenv("RAG_ENABLE_VECTORS", "0") == "1" and os.getenv("RAG_DISABLE_LOCAL_VECTORS", "0") != "1":
         try:
             lexical = _local_vector_rank(query, rows, lexical, instansi, top_k)
         except Exception:

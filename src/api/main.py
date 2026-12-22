@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 import json
+import os
 import sys
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -14,6 +15,14 @@ from src.search.hybrid import search
 
 ROOT = Path(__file__).resolve().parents[2]
 app = FastAPI(title="CPNS 2026 RAG Search", version="0.1.0")
+allowed_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip()]
+if allowed_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"],
+    )
 
 
 class SearchRequest(BaseModel):
@@ -25,7 +34,17 @@ class SearchRequest(BaseModel):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "index": Path(__file__).resolve().parents[2].joinpath("output/03_chunks.jsonl").exists()}
+    return {"status": "ok", "index": (ROOT / "output" / "03_chunks.jsonl").exists()}
+
+
+@app.get("/api/instansi")
+def instansi_list():
+    return {"instansi": INSTANSI_OPTIONS}
+
+
+@app.get("/api/eval-questions")
+def eval_questions():
+    return {"questions": EVAL_QUESTIONS}
 
 
 @app.post("/api/search")
@@ -119,14 +138,6 @@ async function search(){
   }
 }
 </script></body></html>"""
-
-@app.get("/api/instansi")
-def instansi_list():
-    return {"instansi": INSTANSI_OPTIONS}
-
-@app.get("/api/eval-questions")
-def eval_questions():
-    return {"questions": EVAL_QUESTIONS}
 
 @app.get("/ui")
 def ui():
