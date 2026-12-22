@@ -1,5 +1,9 @@
 PYTHON ?= python
 
+.PHONY: setup
+setup:
+	$(PYTHON) -m pip install -r requirements-ingest.txt
+
 .PHONY: ingest embed eval serve
 ingest:
 	$(PYTHON) -m src.ingest.pipeline
