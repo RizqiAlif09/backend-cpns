@@ -37,7 +37,7 @@ def main():
 - Halaman diekstrak: {len(pages)}; halaman OCR: {sum(bool(p['ocr']) for p in pages)}; potongan: {len(chunks)}; tabel terdeteksi: {table_count} di {table_pages} halaman (kandidat tabel {table_candidates}, belum terurai {unparsed_tables}).
 - Dokumen dengan halaman OCR: {', '.join(ocr) if ocr else 'Tidak ada.'}
 - Halaman yang masih kosong/sangat pendek setelah OCR: {short_pages}; total halaman bertanda perlu review: {review_pages} di {', '.join(review) if review else 'Tidak ada.'}. Penanda review juga mencakup tabel yang belum terurai dan sumber mirror; bukan klaim salah identitas.
-- Dokumen jadwal nasional BKN dan siaran pers PANRB sudah dimasukkan sebagai NASIONAL. Salinan PDF surat BKN berasal dari host mirror non-BKN dan ditandai `needs_review`; verifikasi tanda tangan digital/sumber resmi masih diperlukan.
+- Pembaruan jadwal CPNS nasional memakai berita resmi BKN pada `https://www.bkn.go.id/prof-zudan-bkn-bersama-panselnas-perpanjang-pendaftaran-seleksi-cpns-hingga-27-desember-2026-tampung-animo-pelamar-dan-kebutuhan-instansi/`; tidak mengandalkan salinan PDF surat dari host mirror.
 - PDF Kehutanan sudah ditambahkan dari folder sumber lokal; tautan berkas Drive dan portal CASN Kehutanan dicatat terpisah di metadata.
 - PDF Badan Gizi Nasional sudah ditambahkan; URL BGN menjadi sumber utama dan URL Drive yang sebelumnya belum terpetakan dicatat sebagai tautan salinan.
 - Tanggal unduh katalog: {', '.join(download_dates) if download_dates else 'belum diisi'}. Tautan sumber yang masih belum cocok: {len(unmatched)}.

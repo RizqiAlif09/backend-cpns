@@ -63,6 +63,8 @@ Deploy this repository to Vercel with the backend repository root as the project
 | `RAG_ENABLE_VECTORS` | No | Defaults to `0` (lexical search). Enable only after configuring and validating a compatible vector strategy. |
 | `DATABASE_URL` | No | PostgreSQL connection string used only when vector search is enabled. Store as a Vercel secret; never commit it. |
 | `CORS_ORIGINS` | Only for direct browser/API calls | Comma-separated allowed origins. The Next.js frontend proxy calls the backend server-side, so its normal proxy path does not require browser CORS. |
+| `OPENAI_API_KEY` | Yes, for generated answers | OpenAI API key. Set only in the backend deployment environment; never commit it or send it in chat. |
+| `OPENAI_MODEL` | No | Defaults to `gpt-4o-mini`. |
 
 Set `RAG_API_URL` in the Netlify frontend to the deployed backend URL, without a trailing slash, then redeploy the frontend. Verify the backend health endpoint and frontend proxy health endpoint after deployment.
 
@@ -78,6 +80,8 @@ Set `RAG_API_URL` in the Netlify frontend to the deployed backend URL, without a
 ```
 
 Search results should be treated as source passages, not as independently verified answers. Cite the returned document and page, and do not assert details that the source does not support.
+
+- `POST /api/answer` — retrieves passages and creates an Indonesian answer grounded only in those passages, using `prompts/answer_system.md` and OpenAI. Configure `OPENAI_API_KEY` in the backend environment before enabling this endpoint. Retrieved excerpts are sent to OpenAI for answer generation. The endpoint returns the answer together with source passages.
 
 ## Updating the corpus
 

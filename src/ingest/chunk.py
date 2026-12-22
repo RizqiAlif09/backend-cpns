@@ -22,8 +22,27 @@ TOPIC_RULES = {
 
 
 def topics(text: str) -> list[str]:
-    out = [k for k, p in TOPIC_RULES.items() if re.search(p, text, re.I)]
-    return out or ["lainnya"]
+    headings = [line.strip() for line in text.splitlines() if line.strip()]
+    heading = next((line for line in headings if re.match(r"^(?:[IVXLC]+\.|[A-Z]\.|BAB\s+\w+)", line, re.I)), headings[0] if headings else "")
+    aliases = {
+        "syarat_umum": r"persyaratan umum|syarat umum|persyaratan pelamar",
+        "syarat_pendidikan": r"persyaratan pendidikan|syarat pendidikan|kualifikasi pendidikan",
+        "syarat_khusus": r"persyaratan khusus|syarat khusus|disabilitas|putra/putri papua|cum laude",
+        "formasi": r"formasi|jabatan|alokasi",
+        "jadwal": r"jadwal|tanggal pendaftaran|tahapan dan jadwal",
+        "tahapan_seleksi": r"tahapan seleksi|seleksi administrasi|seleksi kompetensi",
+        "cara_daftar": r"tata cara pendaftaran|cara mendaftar|pelamaran|sscasn",
+        "dokumen_persyaratan": r"dokumen persyaratan|unggah|surat lamaran|dokumen",
+        "skd": r"seleksi kompetensi dasar|\bskd\b", "skb": r"seleksi kompetensi bidang|\bskb\b",
+        "sanggah": r"sanggah|masa sanggah", "pengisian_drh_nip": r"drh|nomor induk pegawai|nip",
+        "kontak_helpdesk": r"helpdesk|narahubung|kontak",
+    }
+    out = [topic for topic, pattern in aliases.items() if re.search(pattern, heading, re.I)]
+    if out:
+        return out
+    if re.search(r"persyaratan pelamar", text[:600], re.I):
+        return ["syarat_umum"]
+    return ["lainnya"]
 
 
 def run(target_chars: int = 2600, overlap_chars: int = 450) -> list[dict]:
@@ -46,6 +65,9 @@ def run(target_chars: int = 2600, overlap_chars: int = 450) -> list[dict]:
         for page in doc_pages:
             cleaned_page = clean_text(page["text"])
             text = "\n".join(line for line in cleaned_page.splitlines() if line not in repeated_edges)
+            section_heading = re.search(r"(?m)^\s*([IVXLC]+\.)\s*(PERSYARATAN PELAMAR)\s*$", text, re.I)
+            if section_heading:
+                text = text[:section_heading.start()] + f"{section_heading.group(1)} {section_heading.group(2)}" + text[section_heading.end():]
             if text.strip():
                 buf_ocr = buf_ocr or page['ocr']
                 buf_review = buf_review or page['needs_review']
@@ -58,13 +80,17 @@ def run(target_chars: int = 2600, overlap_chars: int = 450) -> list[dict]:
                             cells = [str(c or "").strip() for c in tr]
                             if any(cells):
                                 text += "\n" + " | ".join(f"{header[j] if j < len(header) else 'Kolom'}: {v}" for j, v in enumerate(cells) if v)
+            text = re.sub(r"(?m)^\s*([IVXLC]+\.)\s+(?=PERSYARATAN)", r"\1 ", text, flags=re.I)
             for para in re.split(r"\n(?=(?:\d+(?:\.\d+)*[.)]?\s|[IVXLC]+[.)]\s|[A-Z][.)]\s|BAB\s))", text):
                 para = para.strip()
                 if not para: continue
                 if len(buf) + len(para) > target_chars and buf:
                     seq += 1
                     chunks.append(_make(meta, seq, page_start, page["page"], buf, buf_ocr, buf_review))
-                    buf = buf[-overlap_chars:] + "\n" + para; page_start = page["page"]
+                    overlap = buf[-overlap_chars:]
+                    boundary = overlap.find(" ")
+                    buf = (overlap[boundary + 1:] if boundary >= 0 else "") + "\n" + para
+                    page_start = page["page"]
                     buf_ocr = page['ocr']; buf_review = page['needs_review']
                 else:
                     buf += ("\n" if buf else "") + para

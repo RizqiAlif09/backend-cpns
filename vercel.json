@@ -5,7 +5,7 @@
       "src": "api/index.py",
       "use": "@vercel/python",
       "config": {
-        "includeFiles": "output/03_chunks.jsonl",
+        "includeFiles": "output/03_chunks.jsonl, prompts/answer_system.md",
         "maxDuration": 60
       }
     }
